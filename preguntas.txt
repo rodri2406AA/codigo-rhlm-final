@@ -1,0 +1,12 @@
+1;0;Prefiero analizar todos los datos antes de tomar una decision importante.
+2;1;Me siento comodo tomando el control cuando un grupo no sabe que hacer.
+3;2;Disfruto mucho conocer gente nueva y ser el centro de atencion en reuniones.
+4;3;Evito los conflictos y prefiero mantener la armonia en mi entorno.
+5;0;Me gusta que las cosas sigan un orden estricto y un plan bien definido.
+6;1;Los retos dificiles me motivan a trabajar mas duro para ganar.
+7;2;Suelo expresar mis emociones abiertamente y contagiar mi entusiasmo.
+8;3;Soy un buen oyente y mis amigos acuden a mi para pedir consejos.
+9;0;Me fijo en los pequenos detalles que otras personas suelen pasar por alto.
+10;1;Tomo decisiones rapidas y me enfoco en obtener resultados inmediatos.
+11;2;Me aburro facilmente si tengo que trabajar solo durante mucho tiempo.
+12;3;Me adapto con facilidad a los cambios sin perder la calma.
