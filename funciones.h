@@ -9,7 +9,7 @@
 // #define 
 #define NUM_PREGUNTAS 12
 
-
+// Estructura para almacenar cada pregunta del archivo
 typedef struct {
     int id_pregunta;
     char *enunciado;   // Memoria dinámica para el texto de la pregunta
@@ -24,3 +24,6 @@ typedef struct {
     int puntajes_categorias[5];   // Resultados desglosados
     char *perfil_final;           // Diagnóstico de la personalidad
 } Usuario;
+
+char *copiar_cadena(const char *origen);
+

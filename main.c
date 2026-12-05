@@ -1,6 +1,7 @@
 #include "funciones.h"
 
-int main()
+/*int main()
 {
-    
+
 }
+*/
