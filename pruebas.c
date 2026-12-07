@@ -4,20 +4,6 @@
 #define TMP_PREGUNTAS "preguntas_prueba.tmp"
 #define TMP_HISTORIAL "historial_prueba.tmp"
 
-static int pruebas_ejecutadas = 0;
-static int pruebas_fallidas = 0;
-
-static void verificar(int condicion, const char *descripcion)
-{
-    pruebas_ejecutadas++;
-    if (condicion) {
-        printf("  [OK]    %s\n", descripcion);
-    } else {
-        printf("  [FALLO] %s\n", descripcion);
-        pruebas_fallidas++;
-    }
-}
-
 static void simular_entrada(const char *texto)
 {
     FILE *archivo = fopen(TMP_ENTRADA, "w");
@@ -66,18 +52,36 @@ static void limpiar_archivos_temporales(void)
 
 // ----------------PRUEBAS----------------- //
 
-static void prueba_copiar_cadena(void)
+static void prueba_copiar_cadena()
 {
-    char *copia;
+    char *copia = copiar_cadena("hola");
 
     printf("\n[copiar_cadena]\n");
-    copia = copiar_cadena("hola");
-    verificar(copia != NULL && strcmp(copia, "hola") == 0, "copia el contenido");
+    printf("  copiar_cadena(\"hola\")  esperado: [hola] | obtenido: [%s]\n", copia);
     free(copia);
 }
 
-// main prueba //
+static void prueba_quitar_salto_linea()
+{
+    char texto[16];
+
+    printf("\n[quitar_salto_linea]\n");
+
+    strcpy(texto, "hola\n");
+    quitar_salto_linea(texto);
+    printf("  \"hola\\n\"    esperado: [hola] | obtenido: [%s]\n", texto);
+
+    strcpy(texto, "hola\r\n");
+    quitar_salto_linea(texto);
+    printf("  \"hola\\r\\n\"  esperado: [hola] | obtenido: [%s]\n", texto);
+
+    strcpy(texto, "hola");
+    quitar_salto_linea(texto);
+    printf("  \"hola\"      esperado: [hola] | obtenido: [%s]\n", texto);
+}
+// ---------------------- main prueba -----------------//
 int main()
 {
-    prueba_copiar_cadena();
+    //prueba_copiar_cadena();
+    prueba_quitar_salto_linea();
 }

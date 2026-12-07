@@ -8,6 +8,24 @@
 
 // #define 
 #define NUM_PREGUNTAS 12
+#define NUM_CATEGORIAS 4
+#define PREGUNTAS_POR_CATEGORIA 3
+#define NUM_PUNTAJES 5
+   
+#define TAM_LINEA 500
+#define TAM_PERFIL 200
+
+#define LIKERT_MIN 1
+#define LIKERT_MAX 5
+#define PUNTAJE_MAX_CATEGORIA (PREGUNTAS_POR_CATEGORIA * LIKERT_MAX)
+
+#define EDAD_MIN 1
+#define EDAD_MAX 77
+#define ID_MIN 1
+#define ID_MAX 777
+
+#define ARCHIVO_PREGUNTAS        "preguntas.txt"
+#define ARCHIVO_RESULTADOS       "resultados.txt"
 
 // Estructura para almacenar cada pregunta del archivo
 typedef struct {
@@ -26,4 +44,4 @@ typedef struct {
 } Usuario;
 
 char *copiar_cadena(const char *origen);
-
+void quitar_salto_linea(char *cadena);
