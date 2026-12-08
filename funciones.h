@@ -45,3 +45,7 @@ typedef struct {
 
 char *copiar_cadena(const char *origen);
 void quitar_salto_linea(char *cadena);
+int convertir_a_entero(const char *texto, int *resultado);
+void descartar_resto_linea();
+void inicializar_aleatorio();
+
