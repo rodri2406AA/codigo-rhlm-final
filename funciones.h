@@ -1,10 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
+#include <string.h>        //strtol(cadena, puntero_final, base);
 #include <time.h>
 #include <ctype.h>
 #include <limits.h>
-#include <errno.h>
 
 // #define 
 #define NUM_PREGUNTAS 12
@@ -53,6 +52,19 @@ Pregunta *reservar_preguntas(int cantidad);
 int parsear_pregunta(const char *linea, Pregunta *pregunta);
 int cargar_preguntas(const char *ruta, Pregunta *preguntas, int maximo);
 void intercambiar_preguntas(Pregunta *a, Pregunta *b);
-void barajar_preguntas(Pregunta *preguntas, int cantidad);
+void barajear_preguntas(Pregunta *preguntas, int cantidad);
 int indice_categoria(const Pregunta *pregunta);
 void liberar_preguntas(Pregunta *preguntas, int cantidad);
+
+int leer_linea(char *destino, int tam);
+void leer_linea_obligatoria(char *destino, int tam);
+int leer_entero_en_rango(const char *mensaje, int minimo, int maximo);
+int es_nombre_valido(const char *nombre);
+char *leer_nombre();
+int id_existe_en_historial(const char *ruta, int id);
+int leer_id_unico(const char *ruta_historial);
+void inicializar_usuario(Usuario *usuario);
+int registrar_usuario(Usuario *usuario, const char *ruta_historial);
+void mostrar_instrucciones();
+int capturar_respuesta(const Pregunta *pregunta, int numero, int total);
+void aplicar_test(const Pregunta *preguntas, int cantidad, int *respuestas);

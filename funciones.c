@@ -23,7 +23,6 @@ int convertir_a_entero(const char *texto, int *resultado)
     char *fin;
     long valor;
 
-    errno = 0;
     valor = strtol(texto, &fin, 10);
     if (fin == texto)                       
         return 0;
@@ -31,7 +30,7 @@ int convertir_a_entero(const char *texto, int *resultado)
         fin++;
     if (*fin != '\0')                      
         return 0;
-    if (errno == ERANGE || valor > INT_MAX || valor < INT_MIN)
+    if (valor > INT_MAX || valor < INT_MIN)
         return 0;
 
     *resultado = (int)valor;
@@ -98,7 +97,7 @@ int cargar_preguntas(const char *ruta, Pregunta *preguntas, int maximo)
 
     while (cargadas < maximo && fgets(linea, TAM_LINEA, archivo) != NULL) {
         quitar_salto_linea(linea);
-        if (*linea == '\0')                  /* se ignoran líneas vacías */
+        if (*linea == '\0')             
             continue;
         if (parsear_pregunta(linea, preguntas + cargadas))
             cargadas++;
@@ -108,3 +107,58 @@ int cargar_preguntas(const char *ruta, Pregunta *preguntas, int maximo)
     return cargadas;
 }
 
+void intercambiar_preguntas(Pregunta *a, Pregunta *b)
+{
+    Pregunta temporal = *a;
+
+    *a = *b;
+    *b = temporal;
+}
+
+void barajear_preguntas(Pregunta *preguntas, int cantidad)
+{
+    int i;
+
+    for (i = cantidad - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        intercambiar_preguntas(preguntas + i, preguntas + j);
+    }
+}
+
+int indice_categoria(const Pregunta *pregunta)
+{
+    int valor;
+
+    if (pregunta->categoria == NULL)
+        return -1;
+    if (!convertir_a_entero(pregunta->categoria, &valor))
+        return -1;
+    if (valor < 0 || valor >= NUM_CATEGORIAS)
+        return -1;
+    return valor;
+}
+
+void liberar_preguntas(Pregunta *preguntas, int cantidad)
+{
+    Pregunta *p = preguntas;
+    Pregunta *fin = preguntas + cantidad;
+
+    if (preguntas == NULL)
+        return;
+    while (p < fin) {
+        free(p->enunciado);
+        free(p->categoria);
+        p++;
+    }
+    free(preguntas);
+}
+
+int leer_linea(char *destino, int tam)
+{
+    if (fgets(destino, tam, stdin) == NULL)
+        return 0;
+    if (strchr(destino, '\n') == NULL && !feof(stdin))
+        descartar_resto_linea();          
+    quitar_salto_linea(destino);
+    return 1;
+}
