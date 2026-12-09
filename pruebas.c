@@ -25,8 +25,7 @@ static void escribir_archivo(const char *ruta, const char *texto)
     }
 }
 
-static void llenar_pregunta(Pregunta *p, int id, const char *categoria,
-                            const char *enunciado)
+static void llenar_pregunta(Pregunta *p, int id, const char *categoria, const char *enunciado)
 {
     p->id_pregunta = id;
     p->categoria = copiar_cadena(categoria);

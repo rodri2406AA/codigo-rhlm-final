@@ -49,3 +49,10 @@ int convertir_a_entero(const char *texto, int *resultado);
 void descartar_resto_linea();
 void inicializar_aleatorio();
 
+Pregunta *reservar_preguntas(int cantidad);
+int parsear_pregunta(const char *linea, Pregunta *pregunta);
+int cargar_preguntas(const char *ruta, Pregunta *preguntas, int maximo);
+void intercambiar_preguntas(Pregunta *a, Pregunta *b);
+void barajar_preguntas(Pregunta *preguntas, int cantidad);
+int indice_categoria(const Pregunta *pregunta);
+void liberar_preguntas(Pregunta *preguntas, int cantidad);
