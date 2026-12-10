@@ -257,6 +257,185 @@ static void prueba_liberar_preguntas()
     printf("  obtenido: terminó sin errores (también con NULL)\n");
 }
 
+static void prueba_leer_linea()
+{
+    char linea[TAM_LINEA];
+    int resultado;
+
+    printf("\n---leer_linea---\n");
+    simular_entrada("hola mundo\n");
+
+    resultado = leer_linea(linea, TAM_LINEA);
+    printf("  retorno  esperado: 1 | Salida: %d\n", resultado);
+    printf("  texto    esperado: [hola mundo] | Salida: [%s]\n", linea);
+
+    resultado = leer_linea(linea, TAM_LINEA);
+    printf("  sin más entrada, retorno  esperado: 0 | Salida: %d\n", resultado);
+}
+
+static void prueba_leer_linea_obligatoria()
+{
+    char linea[TAM_LINEA];
+
+    printf("\n---leer_linea_obligatoria---\n");
+    simular_entrada("dato\n");
+    leer_linea_obligatoria(linea, TAM_LINEA);
+    printf("  texto  esperado: [dato] | Salida: [%s]\n", linea);
+}
+
+static void prueba_leer_entero_en_rango()
+{
+    int valor;
+
+    printf("\n---leer_entero_en_rango---\n");
+
+    printf("  entrada: abc, 0, 6, 3  (rango 1-5)\n");
+    simular_entrada("abc\n0\n6\n3\n");
+    valor = leer_entero_en_rango("    Valor: ", 1, 5);
+    printf("  esperado: 3 | Salida: %d\n", valor);
+
+    printf("  entrada: 1  (límite inferior)\n");
+    simular_entrada("1\n");
+    valor = leer_entero_en_rango("    Valor: ", 1, 5);
+    printf("  esperado: 1 | Salida: %d\n", valor);
+
+    printf("  entrada: 5  (límite superior)\n");
+    simular_entrada("5\n");
+    valor = leer_entero_en_rango("    Valor: ", 1, 5);
+    printf("  esperado: 5 | Salida: %d\n", valor);
+}
+
+static void prueba_es_nombre_valido()
+{
+    printf("\n---es_nombre_valido---  PD: (1 = válido, 0 = inválido)\n");
+    printf("  \"Rodrigo\"  esperado: 1 | Salida: %d\n", es_nombre_valido("Rodrigo"));
+    printf("  \"\"         esperado: 0 | Salida: %d\n", es_nombre_valido(""));
+    printf("  \"   \"      esperado: 0 | Salida: %d\n", es_nombre_valido("   "));
+    printf("  \"a;b\"      esperado: 0 | Salida: %d\n", es_nombre_valido("a;b"));
+}
+
+static void prueba_leer_nombre()
+{
+    char *nombre;
+
+    printf("\n---leer_nombre---\n");
+    printf("  entrada: (espacios), a;b, Byron\n");
+    simular_entrada("   \na;b\nByron\n");
+    nombre = leer_nombre();
+    printf("  esperado: [Byron] | Salida: [%s]\n", nombre);
+    free(nombre);
+}
+
+static void prueba_id_existe_en_historial()
+{
+    printf("\n---id_existe_en_historial---  PD: (el archivo con los IDs 5 y 15)\n");
+    escribir_archivo(TMP_HISTORIAL, "5;Ana;1;2;3;4;X\n15;Luis;1;2;3;4;Y\n");
+    printf("  ID 5                esperado: 1 | Salida: %d\n",
+           id_existe_en_historial(TMP_HISTORIAL, 5));
+    printf("  ID 15               esperado: 1 | Salida: %d\n",
+           id_existe_en_historial(TMP_HISTORIAL, 15));
+    printf("  ID 1 (no es el 15)  esperado: 0 | Salida: %d\n",
+           id_existe_en_historial(TMP_HISTORIAL, 1));
+    printf("  archivo inexistente esperado: 0 | Salida: %d\n",
+           id_existe_en_historial("no_existe.tmp", 5));
+}
+
+static void prueba_leer_id_unico()
+{
+    int id;
+
+    printf("\n---leer_id_unico----  (el ID 5 ya existe)\n");
+    escribir_archivo(TMP_HISTORIAL, "5;Ana;1;2;3;4;X\n");
+    printf("  entrada: 5, 8\n");
+    simular_entrada("5\n8\n");
+    id = leer_id_unico(TMP_HISTORIAL);
+    printf("  esperado: 8 | obtenido: %d\n", id);
+}
+
+static void prueba_inicializar_usuario()
+{
+    Usuario u;
+    const int *p;
+    int i;
+
+    printf("\n---inicializar_usuario---  PD-(antes esta con basura)\n");
+    u.edad = 99;
+    u.id_usuario = 99;
+    llenar_puntajes(u.puntajes_categorias, 9, 9, 9, 9);
+    *(u.puntajes_categorias + 4) = 9;
+    inicializar_usuario(&u);
+
+    printf("  nombre es NULL?        esperado: 1 | Salida: %d\n", u.nombre == NULL);
+    printf("  perfil_final es NULL?  esperado: 1 | Salida: %d\n", u.perfil_final == NULL);
+    printf("  edad                   esperado: 0 | Salida: %d\n", u.edad);
+    printf("  id_usuario             esperado: 0 | Salida: %d\n", u.id_usuario);
+    printf("  puntajes  esperado: 0 0 0 0 0 | Salida: ");
+    p = u.puntajes_categorias;
+    for (i = 0; i < NUM_PUNTAJES; i++)
+        printf("%d ", *(p + i));
+    printf("\n");
+}
+
+static void prueba_registrar_usuario()
+{
+    Usuario u;
+    int resultado;
+
+    printf("\n---registrar_usuario---  (el ID 5 ya esta)\n");
+    escribir_archivo(TMP_HISTORIAL, "5;Ana;1;2;3;4;X\n");
+    printf("  entrada: Ana, 20, 5, 9\n");
+    simular_entrada("Ana\n20\n5\n9\n");
+    inicializar_usuario(&u);
+    resultado = registrar_usuario(&u, TMP_HISTORIAL);
+
+    printf("  retorno  esperado: 1 | Salida: %d\n", resultado);
+    printf("  nombre   esperado: [Ana] | Salida: [%s]\n", u.nombre);
+    printf("  edad     esperado: 20 | Salida: %d\n", u.edad);
+    printf("  id       esperado: 9 | Salida: %d\n", u.id_usuario);
+    liberar_usuario(&u);
+}
+
+static void prueba_mostrar_instrucciones()
+{
+    printf("\n---mostrar_instrucciones---\n");
+    printf("  esperado: título y la escala del 1 al 5\n");
+    printf("  Salida:\n");
+    mostrar_instrucciones();
+}
+
+static void prueba_capturar_respuesta()
+{
+    Pregunta p;
+    int respuesta;
+
+    printf("\n----capturar_respuesta---\n");
+    llenar_pregunta(&p, 1, "0", "Pregunta de prueba");
+    printf("  entrada: 9, abc, 4\n");
+    simular_entrada("9\nabc\n4\n");
+    respuesta = capturar_respuesta(&p, 1, 12);
+    printf("  esperado: 4 | Salida: %d\n", respuesta);
+    free(p.categoria);
+    free(p.enunciado);
+}
+
+static void prueba_aplicar_test()
+{
+    Pregunta *p = reservar_preguntas(3);
+    int *respuestas = (int *)malloc(3 * sizeof(int));
+
+    printf("\n[aplicar_test]\n");
+    llenar_pregunta(p, 1, "0", "a");
+    llenar_pregunta(p + 1, 2, "1", "b");
+    llenar_pregunta(p + 2, 3, "2", "c");
+    printf("  entrada: 1, 2, 3\n");
+    simular_entrada("1\n2\n3\n");
+    aplicar_test(p, 3, respuestas);
+    printf("  respuestas  esperado: 1 2 3 | Salida: %d %d %d\n",
+           *respuestas, *(respuestas + 1), *(respuestas + 2));
+    free(respuestas);
+    liberar_preguntas(p, 3);
+}
+
 // ---------------------- main prueba -----------------//
 int main()
 {
@@ -274,5 +453,17 @@ int main()
     prueba_indice_categoria();
     prueba_liberar_preguntas();*/
     
+    /*prueba_leer_linea();
+    prueba_leer_linea_obligatoria();
+    prueba_leer_entero_en_rango();
+    prueba_es_nombre_valido();
+    prueba_leer_nombre();
+    prueba_id_existe_en_historial();
+    prueba_leer_id_unico();
+    prueba_inicializar_usuario();
+    prueba_registrar_usuario();
+    prueba_mostrar_instrucciones();
+    prueba_capturar_respuesta();
+    prueba_aplicar_test();*/
     return 0;
 }

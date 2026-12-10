@@ -68,3 +68,18 @@ int registrar_usuario(Usuario *usuario, const char *ruta_historial);
 void mostrar_instrucciones();
 int capturar_respuesta(const Pregunta *pregunta, int numero, int total);
 void aplicar_test(const Pregunta *preguntas, int cantidad, int *respuestas);
+
+void calcular_puntajes(const Pregunta *preguntas, const int *respuestas,
+                       int cantidad, int *puntajes);
+void calcular_total(int *puntajes);
+int obtener_maximo(const int *puntajes, int cantidad);
+int contar_empates(const int *puntajes, int cantidad, int maximo);
+const char *nombre_categoria(int indice);
+const char *descripcion_categoria(int indice);
+char *construir_perfil_mixto(const int *puntajes, int maximo);
+char *asignar_perfil(const int *puntajes);
+
+void mostrar_resultado(const Usuario *usuario);
+void mostrar_descripcion_perfil(const Usuario *usuario);
+int guardar_resultado(const char *ruta, const Usuario *usuario);
+void liberar_usuario(Usuario *usuario);
