@@ -58,7 +58,7 @@ void barajear_preguntas(Pregunta *preguntas, int cantidad);
 int indice_categoria(const Pregunta *pregunta);
 void liberar_preguntas(Pregunta *preguntas, int cantidad);
 
-/* Funciones para las entradas*/
+/* Funciones para aplicar el test*/
 int leer_linea(char *destino, int tam);
 void leer_linea_obligatoria(char *destino, int tam);
 int leer_entero_en_rango(const char *mensaje, int minimo, int maximo);
