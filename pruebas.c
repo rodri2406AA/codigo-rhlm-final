@@ -435,16 +435,248 @@ static void prueba_aplicar_test()
     free(respuestas);
     liberar_preguntas(p, 3);
 }
+static void prueba_calcular_puntajes()
+{
+    Pregunta *p = reservar_preguntas(4);
+    int *respuestas = (int *)malloc(4 * sizeof(int));
+    Usuario u;
+    int i;
 
+    printf("\n[calcular_puntajes]\n");
+    llenar_pregunta(p, 1, "0", "a");
+    llenar_pregunta(p + 1, 2, "0", "b");
+    llenar_pregunta(p + 2, 3, "1", "c");
+    llenar_pregunta(p + 3, 4, "3", "d");
+    *respuestas = 5;
+    *(respuestas + 1) = 3;
+    *(respuestas + 2) = 4;
+    *(respuestas + 3) = 2;
+
+    inicializar_usuario(&u);
+    for (i = 0; i < NUM_CATEGORIAS; i++)
+        *(u.puntajes_categorias + i) = 99;   /* para comprobar que se reinicia */
+
+    calcular_puntajes(p, respuestas, 4, u.puntajes_categorias);
+    printf("  preguntas: cat 0 -> 5, cat 0 -> 3, cat 1 -> 4, cat 3 -> 2\n");
+    printf("  puntajes  esperado: 8 4 0 2 | obtenido: %d %d %d %d\n",
+           *u.puntajes_categorias, *(u.puntajes_categorias + 1),
+           *(u.puntajes_categorias + 2), *(u.puntajes_categorias + 3));
+    free(respuestas);
+    liberar_preguntas(p, 4);
+}
+
+static void prueba_calcular_total()
+{
+    Usuario u;
+
+    printf("\n[calcular_total]\n");
+    llenar_puntajes(u.puntajes_categorias, 8, 4, 0, 2);
+    calcular_total(u.puntajes_categorias);
+    printf("  puntajes 8 4 0 2  total (posición 4)  esperado: 14 | obtenido: %d\n",
+           *(u.puntajes_categorias + 4));
+}
+
+static void prueba_obtener_maximo()
+{
+    Usuario u;
+
+    printf("\n[obtener_maximo]\n");
+    llenar_puntajes(u.puntajes_categorias, 8, 4, 0, 2);
+    printf("  8 4 0 2    esperado: 8 | obtenido: %d\n",
+           obtener_maximo(u.puntajes_categorias, NUM_CATEGORIAS));
+    llenar_puntajes(u.puntajes_categorias, 1, 4, 0, 12);
+    printf("  1 4 0 12   esperado: 12 | obtenido: %d\n",
+           obtener_maximo(u.puntajes_categorias, NUM_CATEGORIAS));
+    llenar_puntajes(u.puntajes_categorias, 3, 3, 3, 3);
+    printf("  3 3 3 3    esperado: 3 | obtenido: %d\n",
+           obtener_maximo(u.puntajes_categorias, NUM_CATEGORIAS));
+}
+
+
+static void prueba_contar_categoria_ganadora() 
+{
+    Usuario u;
+
+    printf("\n[contar_categoria_ganadora]\n");
+    llenar_puntajes(u.puntajes_categorias, 8, 4, 0, 2);
+    printf("  8 4 0 2, máximo 8   esperado: 1 | obtenido: %d\n",
+           contar_categoria_ganadora(u.puntajes_categorias, NUM_CATEGORIAS, 8));
+    llenar_puntajes(u.puntajes_categorias, 5, 9, 9, 1);
+    printf("  5 9 9 1, máximo 9   esperado: 2 | obtenido: %d\n",
+           contar_categoria_ganadora(u.puntajes_categorias, NUM_CATEGORIAS, 9));
+    llenar_puntajes(u.puntajes_categorias, 3, 3, 3, 3);
+    printf("  3 3 3 3, máximo 3   esperado: 4 | obtenido: %d\n",
+           contar_categoria_ganadora(u.puntajes_categorias, NUM_CATEGORIAS, 3));
+}
+
+static void prueba_nombre_categoria()
+{
+    printf("\n[nombre_categoria]\n");
+    printf("  0  esperado: [El Estratega (Analítico)] | obtenido: [%s]\n",
+           nombre_categoria(0));
+    printf("  1  esperado: [El Comandante (Líder)] | obtenido: [%s]\n",
+           nombre_categoria(1));
+    printf("  2  esperado: [El Comunicador (Social)] | obtenido: [%s]\n",
+           nombre_categoria(2));
+    printf("  3  esperado: [El Mediador (Paciente)] | obtenido: [%s]\n",
+           nombre_categoria(3));
+    printf("  7  esperado: [Desconocida] | obtenido: [%s]\n", nombre_categoria(7));
+}
+
+static void prueba_descripcion_categoria()
+{
+    printf("\n[descripcion_categoria]\n");
+    printf("  0  esperado: Eres una persona lógica, organizada y perfeccionista...\n");
+    printf("     obtenido: %s\n", descripcion_categoria(0));
+    printf("  1  esperado: Eres decidido, competitivo y directo...\n");
+    printf("     obtenido: %s\n", descripcion_categoria(1));
+    printf("  2  esperado: Eres optimista, expresivo y sociable...\n");
+    printf("     obtenido: %s\n", descripcion_categoria(2));
+    printf("  3  esperado: Eres tranquilo, leal y empático...\n");
+    printf("     obtenido: %s\n", descripcion_categoria(3));
+    printf("  -1 esperado: Sin descripción.\n");
+    printf("     obtenido: %s\n", descripcion_categoria(-1));
+}
+
+static void prueba_construir_perfil_mixto()
+{
+    Usuario u;
+    char *perfil;
+
+    printf("\n[construir_perfil_mixto]\n");
+    llenar_puntajes(u.puntajes_categorias, 9, 5, 5, 9);
+    perfil = construir_perfil_mixto(u.puntajes_categorias, 9);
+    printf("  puntajes 9 5 5 9, máximo 9\n");
+    printf("  esperado: [Perfil Mixto: El Estratega (Analítico) y El Mediador (Paciente)]\n");
+    printf("  obtenido: [%s]\n", perfil);
+    free(perfil);
+}
+
+static void prueba_asignar_perfil()
+{
+    Usuario u;
+    char *perfil;
+
+    printf("\n---asignar_perfil---\n");
+
+    llenar_puntajes(u.puntajes_categorias, 8, 4, 0, 2);
+    perfil = asignar_perfil(u.puntajes_categorias);
+    printf("  puntajes 8 4 0 2\n");
+    printf("    esperado: [El Estratega (Analítico)] | Salida: [%s]\n", perfil);
+    free(perfil);
+
+    llenar_puntajes(u.puntajes_categorias, 4, 4, 9, 1);
+    perfil = asignar_perfil(u.puntajes_categorias);
+    printf("  puntajes 4 4 9 1\n");
+    printf("    esperado: [El Comunicador (Social)] | Salida: [%s]\n", perfil);
+    free(perfil);
+
+    llenar_puntajes(u.puntajes_categorias, 9, 5, 5, 9);
+    perfil = asignar_perfil(u.puntajes_categorias);
+    printf("  puntajes 9 5 5 9 (empate)\n");
+    printf("    esperado: [Perfil Mixto: El Estratega (Analítico) y El Mediador (Paciente)]\n");
+    printf("    Salida: [%s]\n", perfil);
+    free(perfil);
+}
+
+static void prueba_mostrar_resultado()
+{
+    Usuario u;
+
+    printf("\n[mostrar_resultado]\n");
+    inicializar_usuario(&u);
+    u.nombre = copiar_cadena("Ana");
+    u.id_usuario = 42;
+    llenar_puntajes(u.puntajes_categorias, 8, 4, 0, 2);
+    calcular_total(u.puntajes_categorias);
+    u.perfil_final = asignar_perfil(u.puntajes_categorias);
+
+    printf("  esperado: Estratega 8/15, Comandante 4/15, Comunicador 0/15,\n");
+    printf("            Mediador 2/15, total 14, perfil El Estratega (Analítico)\n");
+    printf("  obtenido:\n");
+    mostrar_resultado(&u);
+    liberar_usuario(&u);
+}
+
+static void prueba_mostrar_descripcion_perfil()
+{
+    Usuario u;
+
+    printf("\n[mostrar_descripcion_perfil]\n");
+    inicializar_usuario(&u);
+    llenar_puntajes(u.puntajes_categorias, 9, 5, 5, 9);
+    printf("  puntajes 9 5 5 9 (empate)\n");
+    printf("  esperado: la descripción del Estratega y la del Mediador\n");
+    printf("  obtenido:");
+    mostrar_descripcion_perfil(&u);
+}
+
+static void prueba_guardar_resultado()
+{
+    Usuario u;
+    FILE *archivo;
+    char linea[TAM_LINEA];
+    int resultado;
+    int lineas = 0;
+
+    printf("\n[guardar_resultado]\n");
+    remove(TMP_HISTORIAL);
+    inicializar_usuario(&u);
+    u.nombre = copiar_cadena("Ana");
+    u.id_usuario = 42;
+    llenar_puntajes(u.puntajes_categorias, 8, 4, 0, 2);
+    u.perfil_final = copiar_cadena("El Estratega (Analítico)");
+
+    resultado = guardar_resultado(TMP_HISTORIAL, &u);
+    printf("  salida  esperada: 1 | Salida: %d\n", resultado);
+
+    linea[0] = '\0';
+    archivo = fopen(TMP_HISTORIAL, "r");
+    if (archivo != NULL) {
+        if (fgets(linea, TAM_LINEA, archivo) != NULL)
+            quitar_salto_linea(linea);
+        fclose(archivo);
+    }
+    printf("  línea guardada\n");
+    printf("    esperado: [42;Ana;8;4;0;2;El Estratega (Analítico)]\n");
+    printf("    Salida: [%s]\n", linea);
+
+    guardar_resultado(TMP_HISTORIAL, &u);
+    archivo = fopen(TMP_HISTORIAL, "r");
+    if (archivo != NULL) {
+        while (fgets(linea, TAM_LINEA, archivo) != NULL)
+            lineas++;
+        fclose(archivo);
+    }
+    printf("  después de guardar otra vez, líneas en el archivo  esperado: 2 | obtenido: %d\n",
+           lineas);
+    liberar_usuario(&u);
+}
+
+static void prueba_liberar_usuario()
+{
+    Usuario u;
+
+    printf("\n[liberar_usuario]\n");
+    inicializar_usuario(&u);
+    u.nombre = copiar_cadena("Ana");
+    u.perfil_final = copiar_cadena("Perfil");
+    liberar_usuario(&u);
+    printf("  nombre es NULL?        esperado: 1 | Salida: %d\n", u.nombre == NULL);
+    printf("  perfil_final es NULL?  esperado: 1 | Salida: %d\n", u.perfil_final == NULL);
+    liberar_usuario(&u);
+    printf("  segunda llamada esperada: sin errores | Salida: sin errores\n");
+}
 // ---------------------- main prueba -----------------//
-int main()
+
+/*int main()
 {
     /*prueba_copiar_cadena();
     prueba_quitar_salto_linea();
     prueba_convertir_a_entero();
     prueba_descartar_resto_linea();
     prueba_inicializar_aleatorio();*/
-    
+
     /*prueba_reservar_preguntas();
     prueba_parsear_pregunta();
     prueba_cargar_preguntas();
@@ -465,5 +697,21 @@ int main()
     prueba_mostrar_instrucciones();
     prueba_capturar_respuesta();
     prueba_aplicar_test();*/
-    return 0;
-}
+
+    /*prueba_calcular_puntajes();
+    prueba_calcular_total();
+    prueba_obtener_maximo();
+    prueba_contar_categoria_ganadora();
+    prueba_nombre_categoria();
+    prueba_descripcion_categoria();
+    prueba_construir_perfil_mixto();
+    prueba_asignar_perfil();
+
+    prueba_mostrar_resultado();
+    prueba_mostrar_descripcion_perfil();
+    prueba_guardar_resultado();
+    prueba_liberar_usuario();
+
+    limpiar_archivos_temporales();
+
+    return 0; } */

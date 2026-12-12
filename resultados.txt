@@ -1,0 +1,2 @@
+24;Rodrigo;12;8;4;6;El Estratega (Analítico)
+58;Byron;9;10;10;7;Perfil Mixto: El Comandante (Líder) y El Comunicador (Social)

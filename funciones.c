@@ -292,6 +292,169 @@ void aplicar_test(const Pregunta *preguntas, int cantidad, int *respuestas)
         *(respuestas + i) = capturar_respuesta(preguntas + i, i + 1, cantidad);
 }
 
+void calcular_puntajes(const Pregunta *preguntas, const int *respuestas, int cantidad, int *puntajes)
+{
+    int i;
+
+    for (i = 0; i < NUM_CATEGORIAS; i++)
+        *(puntajes + i) = 0;
+
+    for (i = 0; i < cantidad; i++) 
+    {
+        int categoria = indice_categoria(preguntas + i);
+        if (categoria >= 0)
+            *(puntajes + categoria) += *(respuestas + i);
+    }
+}
+
+void calcular_total(int *puntajes)
+{
+    int i;
+    int suma = 0;
+
+    for (i = 0; i < NUM_CATEGORIAS; i++)
+        suma += *(puntajes + i);
+    *(puntajes + NUM_CATEGORIAS) = suma;
+}
+
+int obtener_maximo(const int *puntajes, int cantidad)
+{
+    const int *p = puntajes + 1, *fin = puntajes + cantidad;
+    int maximo = *puntajes;
+
+    while (p < fin) 
+    {
+        if (*p > maximo)
+            maximo = *p;
+        p++;
+    }
+    return maximo;
+}
+
+int contar_categoria_ganadora(const int *puntajes, int cantidad, int maximo)
+{
+    const int *p = puntajes, *fin = puntajes + cantidad;
+    int ganador = 0;
+
+    while (p < fin)
+    {
+        if (*p == maximo)
+            ganador++;
+        p++;
+    }
+    return ganador;
+}
+
+const char *nombre_categoria(int indice)
+{
+    switch (indice) 
+    {
+        case 0:  return "El Estratega (Analítico)";
+        case 1:  return "El Comandante (Líder)";
+        case 2:  return "El Comunicador (Social)";
+        case 3:  return "El Mediador (Paciente)";
+        default: return "Algo salio mal. Contacta al que te hizo la prueba";
+    }
+}
+
+const char *descripcion_categoria(int indice)
+{
+    switch (indice) 
+    {
+        case 0:
+            return "Eres una persona lógica, organizada y perfeccionista. "
+                   "Te basas en hechos y datos reales.";
+        case 1:
+            return "Eres decidido, competitivo y directo. Te enfocas en "
+                   "objetivos y no temes tomar el mando.";
+        case 2:
+            return "Eres optimista, expresivo y sociable. Tu energía motiva "
+                   "a los demás y disfrutas trabajar en equipo.";
+        case 3:
+            return "Eres tranquilo, leal y empático. Valoras la estabilidad "
+                   "y sabes escuchar a las personas.";
+        default:
+            return "Algo salio mal. Contacta al que te hizo la prueba"; 
+    }
+}
+
+char *construir_perfil_mixto(const int *puntajes, int maximo)
+{
+    char texto[TAM_PERFIL];
+    int primero = 1;
+    int i;
+
+    strcpy(texto, "Perfil Mixto: ");
+    for (i = 0; i < NUM_CATEGORIAS; i++) 
+    {
+        if (*(puntajes + i) == maximo) {
+            if (!primero)
+                strcat(texto, " y ");
+            strcat(texto, nombre_categoria(i));
+            primero = 0;
+        }
+    }
+    return copiar_cadena(texto);
+}
+
+char *asignar_perfil(const int *puntajes)
+{
+    int maximo = obtener_maximo(puntajes, NUM_CATEGORIAS);
+    int ganadoras = contar_categoria_ganadora(puntajes, NUM_CATEGORIAS, maximo);
+    int i;
+
+    if (ganadoras > 1)
+        return construir_perfil_mixto(puntajes, maximo);
+
+    for (i = 0; i < NUM_CATEGORIAS; i++) 
+    {
+        if (*(puntajes + i) == maximo)
+            return copiar_cadena(nombre_categoria(i));
+    }
+    return NULL;
+}
+
+void mostrar_resultado(const Usuario *usuario)
+{
+    const int *p = usuario->puntajes_categorias;
+    int i;
+
+    printf("\n----- RESULTADOS DE %s (ID %d) -----\n",
+           usuario->nombre, usuario->id_usuario);
+    for (i = 0; i < NUM_CATEGORIAS; i++)
+        printf("  %s: %d / %d\n", nombre_categoria(i), *(p + i),
+               PUNTAJE_MAX_CATEGORIA);
+    printf("  Puntaje total: %d\n", *(p + NUM_CATEGORIAS));
+    printf("\nPerfil resultante: %s\n", usuario->perfil_final);
+}
+
+void mostrar_descripcion_perfil(const Usuario *usuario)
+{
+    const int *p = usuario->puntajes_categorias;
+    int maximo = obtener_maximo(p, NUM_CATEGORIAS);
+    int i;
+
+    for (i = 0; i < NUM_CATEGORIAS; i++) {
+        if (*(p + i) == maximo)
+            printf("\n%s\n%s\n", nombre_categoria(i), descripcion_categoria(i));
+    }
+}
+
+int guardar_resultado(const char *ruta, const Usuario *usuario)
+{
+    FILE *archivo = fopen(ruta, "a");
+    const int *p = usuario->puntajes_categorias;
+
+    if (archivo == NULL)
+        return 0;
+    fprintf(archivo, "%d;%s;%d;%d;%d;%d;%s\n",
+            usuario->id_usuario, usuario->nombre,
+            *p, *(p + 1), *(p + 2), *(p + 3),
+            usuario->perfil_final);
+    fclose(archivo);
+    return 1;
+}
+
 void liberar_usuario(Usuario *usuario)
 {
     free(usuario->nombre);

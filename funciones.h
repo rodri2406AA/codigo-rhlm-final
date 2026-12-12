@@ -11,8 +11,8 @@
 #define PREGUNTAS_POR_CATEGORIA 3
 #define NUM_PUNTAJES 5
    
-#define TAM_LINEA 500
-#define TAM_PERFIL 200
+#define TAM_LINEA 512 // 2^9
+#define TAM_PERFIL 256 // 2^8
 
 #define LIKERT_MIN 1
 #define LIKERT_MAX 5
@@ -42,12 +42,14 @@ typedef struct {
     char *perfil_final;           // Diagnóstico de la personalidad
 } Usuario;
 
+/* Funciones para la entrada */
 char *copiar_cadena(const char *origen);
 void quitar_salto_linea(char *cadena);
 int convertir_a_entero(const char *texto, int *resultado);
 void descartar_resto_linea();
 void inicializar_aleatorio();
 
+/* Funciones para las preguntas*/
 Pregunta *reservar_preguntas(int cantidad);
 int parsear_pregunta(const char *linea, Pregunta *pregunta);
 int cargar_preguntas(const char *ruta, Pregunta *preguntas, int maximo);
@@ -56,6 +58,7 @@ void barajear_preguntas(Pregunta *preguntas, int cantidad);
 int indice_categoria(const Pregunta *pregunta);
 void liberar_preguntas(Pregunta *preguntas, int cantidad);
 
+/* Funciones para las entradas*/
 int leer_linea(char *destino, int tam);
 void leer_linea_obligatoria(char *destino, int tam);
 int leer_entero_en_rango(const char *mensaje, int minimo, int maximo);
@@ -69,16 +72,17 @@ void mostrar_instrucciones();
 int capturar_respuesta(const Pregunta *pregunta, int numero, int total);
 void aplicar_test(const Pregunta *preguntas, int cantidad, int *respuestas);
 
-void calcular_puntajes(const Pregunta *preguntas, const int *respuestas,
-                       int cantidad, int *puntajes);
+/* Funciones para los resultados */
+void calcular_puntajes(const Pregunta *preguntas, const int *respuestas, int cantidad, int *puntajes);
 void calcular_total(int *puntajes);
 int obtener_maximo(const int *puntajes, int cantidad);
-int contar_empates(const int *puntajes, int cantidad, int maximo);
+int contar_categoria_ganadora(const int *puntajes, int cantidad, int maximo);
 const char *nombre_categoria(int indice);
 const char *descripcion_categoria(int indice);
 char *construir_perfil_mixto(const int *puntajes, int maximo);
 char *asignar_perfil(const int *puntajes);
 
+/* Funciones para historial y almacenamiento */
 void mostrar_resultado(const Usuario *usuario);
 void mostrar_descripcion_perfil(const Usuario *usuario);
 int guardar_resultado(const char *ruta, const Usuario *usuario);
