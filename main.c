@@ -1,6 +1,6 @@
 #include "funciones.h"
 
-int main(void)
+int main()
 {
     Pregunta *preguntas = reservar_preguntas(NUM_PREGUNTAS);
     int *respuestas = (int *)malloc(NUM_PREGUNTAS * sizeof(int));
